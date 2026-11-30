@@ -1,0 +1,5 @@
+{
+    "url": "https://github.com/envoyproxy/toolshed/releases/download/bazel-v0.5.27/toolshed-jq-v0.5.27.tar.gz",
+    "integrity": "sha256-WPgplf0mfHkr3vpjS7GPRuwZclqYP5q2fcYNF4Omi+E=",
+    "strip_prefix": "toolshed-jq-v0.5.27"
+}

@@ -40,7 +40,8 @@
         "0.5.23.envoy",
         "0.5.24.envoy",
         "0.5.25.envoy",
-        "0.5.26.envoy"
+        "0.5.26.envoy",
+        "0.5.27.envoy"
     ],
     "yanked_versions": {}
 }
