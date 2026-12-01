@@ -1,0 +1,250 @@
+diff --git a/emscripten_build_file.bzl b/emscripten_build_file.bzl
+index 2208a3e..21291ef 100644
+--- a/emscripten_build_file.bzl
++++ b/emscripten_build_file.bzl
+@@ -24,7 +24,7 @@ EMSCRIPTEN_BIN_TOOLS = [
+ ]
+ 
+ EMSCRIPTEN_BUILD_FILE_CONTENT_TEMPLATE = """
+-load("@emsdk//:emscripten_extract.bzl", "emscripten_extract")
++load("@emsdk//:emscripten_extract.bzl", "emscripten_extract", "node_extract")
+ 
+ package(default_visibility = ['//visibility:public'])
+ 
+@@ -35,6 +35,12 @@ emscripten_extract(
+     strip_prefix = "{strip_prefix}",
+ )
+ 
++node_extract(
++    name = "node",
++    archive = "{node_archive}",
++    member = "{node_member}",
++)
++
+ filegroup(
+     name = "bin",
+     srcs = [":extract"],
+@@ -106,9 +112,11 @@ filegroup(
+ )
+ """
+ 
+-def emscripten_build_file_content(archive, bin_extension, strip_prefix):
++def emscripten_build_file_content(archive, bin_extension, node_archive, node_member, strip_prefix):
+     return EMSCRIPTEN_BUILD_FILE_CONTENT_TEMPLATE.format(
+         archive = archive,
+         bin_tools = repr([tool + bin_extension for tool in EMSCRIPTEN_BIN_TOOLS]),
++        node_archive = node_archive,
++        node_member = node_member,
+         strip_prefix = strip_prefix,
+     )
+diff --git a/emscripten_deps.bzl b/emscripten_deps.bzl
+index 79dca52..87e71fc 100644
+--- a/emscripten_deps.bzl
++++ b/emscripten_deps.bzl
+@@ -1,6 +1,29 @@
+ load(":remote_emscripten_repository.bzl", "remote_emscripten_repository")
+ load(":revisions.bzl", "EMSCRIPTEN_TAGS")
+ 
++# The Node.js release that the toolchains run Emscripten's JS tools with. Only
++# the node binary is used: it is extracted in a build action.
++NODE_VERSION = "20.18.0"
++NODE_SHA256 = {
++    "darwin-arm64": "678e062bdae3824aa997bd469580a4dda48fd51f61d3679b6ba06352e6cef38f",
++    "darwin-x64": "63e150a3bb4f31743257d8597262c6b5f0a2356e7c42002e29d5f7d1bf161f08",
++    "linux-arm64": "a9ce85675ba33f00527f6234d90000946c0936fb4fca605f1891bb5f4fe6fb0a",
++    "linux-x64": "4543670b589593f8fa5f106111fd5139081da42bb165a9239f05195e405f240a",
++    "win-x64": "f5cea43414cc33024bbe5867f208d1c9c915d6a38e92abeee07ed9e563662297",
++}
++
++def _node(platform):
++    """Args for the Node.js release of a platform."""
++    release = "node-v{}-{}".format(NODE_VERSION, platform)
++    windows = platform.startswith("win-")
++    node_type = "zip" if windows else "tar.xz"
++    return dict(
++        node_member = release + ("/node.exe" if windows else "/bin/node"),
++        node_sha256 = NODE_SHA256[platform],
++        node_type = node_type,
++        node_url = "https://nodejs.org/dist/v{}/{}.{}".format(NODE_VERSION, release, node_type),
++    )
++
+ def _parse_version(v):
+     return [int(u) for u in v.split(".")]
+ 
+@@ -40,6 +63,7 @@ def _emscripten_deps_impl(ctx):
+         strip_prefix = "install",
+         type = "tar.xz",
+         url = emscripten_url.format("linux", revision.hash, "", "tar.xz"),
++        **_node("linux-x64")
+     )
+ 
+     # Not all versions have a linux/arm64 release: https://github.com/emscripten-core/emsdk/issues/547
+@@ -51,6 +75,7 @@ def _emscripten_deps_impl(ctx):
+             strip_prefix = "install",
+             type = "tar.xz",
+             url = emscripten_url.format("linux", revision.hash, "-arm64", "tar.xz"),
++            **_node("linux-arm64")
+         )
+     else:
+         _empty_repository(
+@@ -64,6 +89,7 @@ def _emscripten_deps_impl(ctx):
+         strip_prefix = "install",
+         type = "tar.xz",
+         url = emscripten_url.format("mac", revision.hash, "", "tar.xz"),
++        **_node("darwin-x64")
+     )
+ 
+     remote_emscripten_repository(
+@@ -73,6 +99,7 @@ def _emscripten_deps_impl(ctx):
+         strip_prefix = "install",
+         type = "tar.xz",
+         url = emscripten_url.format("mac", revision.hash, "-arm64", "tar.xz"),
++        **_node("darwin-arm64")
+     )
+ 
+     remote_emscripten_repository(
+@@ -82,6 +109,7 @@ def _emscripten_deps_impl(ctx):
+         strip_prefix = "install",
+         type = "zip",
+         url = emscripten_url.format("win", revision.hash, "", "zip"),
++        **_node("win-x64")
+     )
+ 
+ emscripten_deps = module_extension(
+diff --git a/emscripten_extract.bzl b/emscripten_extract.bzl
+index bff1342..18dbda9 100644
+--- a/emscripten_extract.bzl
++++ b/emscripten_extract.bzl
+@@ -83,3 +83,46 @@ emscripten_extract = rule(
+     },
+     toolchains = [TAR_TOOLCHAIN_TYPE],
+ )
++
++def _node_extract_impl(ctx):
++    member = ctx.attr.member
++    out = ctx.actions.declare_file("nodejs/" + member.split("/")[-1])
++    bsdtar = ctx.toolchains[TAR_TOOLCHAIN_TYPE]
++
++    args = ctx.actions.args()
++    args.add("--extract")
++    args.add("--file", ctx.file.archive)
++    args.add("-C", out.dirname)
++    args.add("--strip-components", str(len(member.split("/")) - 1))
++    args.add(member)
++    ctx.actions.run(
++        executable = bsdtar.tarinfo.binary,
++        inputs = depset([ctx.file.archive], transitive = [bsdtar.default.files]),
++        outputs = [out],
++        arguments = [args],
++        mnemonic = "EmscriptenNodeExtract",
++        progress_message = "Extracting %s" % ctx.file.archive.short_path,
++        toolchain = TAR_TOOLCHAIN_TYPE,
++    )
++    return [DefaultInfo(files = depset([out]))]
++
++node_extract = rule(
++    implementation = _node_extract_impl,
++    attrs = {
++        "archive": attr.label(
++            allow_single_file = True,
++            mandatory = True,
++            doc = "Downloaded Node.js release archive (tar.xz or zip).",
++        ),
++        "member": attr.string(
++            mandatory = True,
++            doc = "Path of the node binary in the archive.",
++        ),
++    },
++    doc = """Extract the node binary from a downloaded Node.js release archive.
++
++The toolchain only runs `node`: nothing else in the release (npm, corepack, the
++headers) is used, so only the binary is extracted, in a build action.
++""",
++    toolchains = [TAR_TOOLCHAIN_TYPE],
++)
+diff --git a/remote_emscripten_repository.bzl b/remote_emscripten_repository.bzl
+index 9e032b5..8c953f3 100644
+--- a/remote_emscripten_repository.bzl
++++ b/remote_emscripten_repository.bzl
+@@ -18,12 +18,20 @@ def _emscripten_archive_impl(ctx):
+         output = archive,
+         sha256 = ctx.attr.sha256,
+     )
++    node_archive = "node.{}".format(ctx.attr.node_type)
++    ctx.download(
++        url = ctx.attr.node_url,
++        output = node_archive,
++        sha256 = ctx.attr.node_sha256,
++    )
+     ctx.file("WORKSPACE", 'workspace(name = "{}")\n'.format(ctx.name))
+     ctx.file(
+         "BUILD.bazel",
+         emscripten_build_file_content(
+             archive = archive,
+             bin_extension = ctx.attr.bin_extension,
++            node_archive = node_archive,
++            node_member = ctx.attr.node_member,
+             strip_prefix = ctx.attr.strip_prefix,
+         ),
+     )
+@@ -32,12 +40,16 @@ _emscripten_archive = repository_rule(
+     implementation = _emscripten_archive_impl,
+     attrs = {
+         "bin_extension": attr.string(),
++        "node_member": attr.string(mandatory = True),
++        "node_sha256": attr.string(mandatory = True),
++        "node_type": attr.string(mandatory = True, values = ["tar.xz", "zip"]),
++        "node_url": attr.string(mandatory = True),
+         "sha256": attr.string(mandatory = True),
+         "strip_prefix": attr.string(),
+         "type": attr.string(mandatory = True, values = ["tar.xz", "zip"]),
+         "url": attr.string(mandatory = True),
+     },
+-    doc = "Downloads an Emscripten release archive; it is extracted by a build action.",
++    doc = "Downloads an Emscripten release archive, and the Node.js release to run it with; they are extracted by build actions.",
+ )
+ 
+ def remote_emscripten_repository(
+@@ -51,10 +63,15 @@ def remote_emscripten_repository(
+     in a build action (see emscripten_extract.bzl) so that it is cached and,
+     with remote execution, never has to happen on the machine running Bazel.
+ 
++    The same goes for the Node.js release that the toolchain runs Emscripten's
++    JS tools with: it is downloaded for the platform of this repository, and
++    only the node binary is extracted from it.
++
+     Args:
+       name: A unique name for this Emscripten repository.
+       bin_extension: Extension for the binaries in this Emscripten repository
+-      **kwargs: url, sha256, type and strip_prefix of the archive.
++      **kwargs: url, sha256, type and strip_prefix of the archive, and
++        node_url, node_sha256, node_type and node_member of the Node.js release.
+     """
+     _emscripten_archive(
+         name = name,
+@@ -95,6 +112,7 @@ def create_toolchains(name, repo_name, exec_compatible_with):
+     repo_compiler_files_target = remote_repo + ":compiler_files"
+     repo_linker_files_target = remote_repo + ":linker_files"
+     repo_ar_files_target = remote_repo + ":ar_files"
++    repo_node_target = remote_repo + ":node"
+ 
+     python_exec_name = "python_exec_files_" + name
+     _python_exec_files(
+@@ -108,7 +126,7 @@ def create_toolchains(name, repo_name, exec_compatible_with):
+             "@emscripten_cache//:emscripten_config",
+             "@emsdk//emscripten_toolchain:env.sh",
+             "@emsdk//emscripten_toolchain:env.bat",
+-            "@nodejs//:node_files",
++            repo_node_target,
+             ":" + python_exec_name,
+         ],
+     )
+@@ -164,7 +182,7 @@ def create_toolchains(name, repo_name, exec_compatible_with):
+         cpu = "wasm",
+         em_config = "@emscripten_cache//:emscripten_config",
+         emscripten_binaries = repo_compiler_files_target,
+-        nodejs_bin = "@nodejs//:node",
++        nodejs_bin = repo_node_target,
+         python_bin = "@python_3_12//:files",
+         script_extension = "bat" if is_windows_exec_platform else "sh",
+     )

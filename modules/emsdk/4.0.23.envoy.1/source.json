@@ -5,7 +5,8 @@
     "patches": {
         "emsdk_bzlmod.patch": "sha256-k7HlAp1H6b86D+rvrz8irZv1LUNVREMer4ptH7DWNG0=",
         "emsdk_bazel9.patch": "sha256-n+WYX+S+PAp1pyO5hzPWdDErv52weer0DeFXwq5NNAI=",
-        "emsdk_lazy_extract.patch": "sha256-cyruLVf9UUGybUuDpsfBrkIT/7BfrI7BQuUfosRn268="
+        "emsdk_lazy_extract.patch": "sha256-cyruLVf9UUGybUuDpsfBrkIT/7BfrI7BQuUfosRn268=",
+        "emsdk_node_extract.patch": "sha256-IpUc1dejSBqKUNc7nfjlfpvV2l8MLc0JBSA54Zid/sU="
     },
     "patch_strip": 1
 }
