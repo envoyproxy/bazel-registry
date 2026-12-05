@@ -25,7 +25,8 @@
         "0.2.13.envoy",
         "0.2.14.envoy",
         "0.2.15.envoy",
-        "0.2.16.envoy"
+        "0.2.16.envoy",
+        "0.2.17.envoy"
     ],
     "yanked_versions": {}
 }
