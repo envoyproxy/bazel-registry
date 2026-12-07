@@ -1,0 +1,18 @@
+# brotli v1.2.1's BUILD.bazel calls cc_library/cc_binary as native rules without
+# loading them from rules_cc; with native cc rules disabled the file fails to
+# evaluate, so no targets (brotlienc/brotlidec) are declared. Re-add the loads the
+# previous snapshot carried inline. Drop this once upstream restores them.
+diff --git a/BUILD.bazel b/BUILD.bazel
+index 003c1b9..c0ad380 100644
+--- a/BUILD.bazel
++++ b/BUILD.bazel
+@@ -1,6 +1,9 @@
+ # Description:
+ #   Brotli is a generic-purpose lossless compression algorithm.
+ 
++load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
++load("@rules_cc//cc:cc_library.bzl", "cc_library")
++
+ package(
+     default_visibility = ["//visibility:public"],
+ )
