@@ -12,7 +12,6 @@
     ],
     "versions": [
         "0.0.0-261006-9e60ac2.envoy",
-        "0.0.0-261208-f1726ae.envoy",
         "0.0.0-261214-0702d55.envoy"
     ],
     "yanked_versions": {}
