@@ -1,0 +1,17 @@
+{
+    "homepage": "https://github.com/cncf/xds",
+    "maintainers": [
+        {
+            "email": "maintainers@envoyproxy.io",
+            "github": "envoyproxy",
+            "name": "Envoy Proxy Maintainers"
+        }
+    ],
+    "repository": [
+        "github:cncf/xds"
+    ],
+    "versions": [
+        "0.0.0-20261218-4d933fe.envoy"
+    ],
+    "yanked_versions": {}
+}

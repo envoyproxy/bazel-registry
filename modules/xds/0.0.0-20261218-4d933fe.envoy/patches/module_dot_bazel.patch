@@ -1,0 +1,10 @@
+--- a/MODULE.bazel
++++ b/MODULE.bazel
+@@ -1,6 +1,6 @@
+ module(
+     name = "xds",
+-    version = "0.0.0",
++    version = "0.0.0-20261218-4d933fe.envoy",
+ )
+ 
+ # All bazel_dep entries are organized alphabetically for improved readability.

@@ -1,0 +1,9 @@
+{
+    "url": "https://github.com/cncf/xds/archive/4d933fe32d2f72a919861d907d11184ca90a9b37.tar.gz",
+    "integrity": "sha256-mvRiJrp1gRzyz308ZniTmWv2kRQ+wRf+zrgBRMmNwxk=",
+    "strip_prefix": "xds-4d933fe32d2f72a919861d907d11184ca90a9b37",
+    "patch_strip": 1,
+    "patches": {
+        "module_dot_bazel.patch": "sha256-F+jB888Y/1f9krL1TweJGBRWWgU8K/KT23TD44WF38g="
+    }
+}
