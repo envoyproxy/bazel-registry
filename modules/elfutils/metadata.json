@@ -11,7 +11,8 @@
         "https://sourceware.org/elfutils/ftp/"
     ],
     "versions": [
-        "0.196.envoy"
+        "0.196.envoy",
+        "0.196.envoy.1"
     ],
     "yanked_versions": {}
 }
