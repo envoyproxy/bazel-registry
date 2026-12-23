@@ -12,7 +12,8 @@
     ],
     "versions": [
         "35.1.bcr.envoy",
-        "37.0-rc3.bcr.envoy"
+        "37.0-rc3.bcr.envoy",
+        "38.0-rc1.bcr.envoy"
     ],
     "yanked_versions": {}
 }
