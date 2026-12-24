@@ -1,0 +1,9 @@
+{
+    "url": "https://github.com/LuaJIT/LuaJIT/archive/b82d612.tar.gz",
+    "integrity": "sha256-89OsJwLo+sXn2zDYrICS5RgBE/dp1vWuCsiNH3nCrp4=",
+    "strip_prefix": "LuaJIT-b82d612fe6d4d9901e63cb9fb9d7ddd201b03180",
+    "overlay": {
+        "BUILD.bazel": "sha256-NJTuU143Je8BO7LXKH9VBQXj7I+CONJFn7RljGq432Y=",
+        "MODULE.bazel": "sha256-udr3b9x6QhgISSw3Tw1nRfBCNbC3msJoK6vZVoNncac="
+    }
+}
