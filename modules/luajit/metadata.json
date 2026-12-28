@@ -11,7 +11,8 @@
         "github:LuaJIT/LuaJIT"
     ],
     "versions": [
-        "0.0.0-260126-871db2c.envoy"
+        "0.0.0-260126-871db2c.envoy",
+        "0.0.0-261128-b82d612.envoy"
     ],
     "yanked_versions": {}
 }
