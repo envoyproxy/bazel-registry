@@ -1,0 +1,47 @@
+load("@rules_foreign_cc//foreign_cc:defs.bzl", "cmake")
+
+label_flag(
+    name = "crypto_lib",
+    build_setting_default = "@boringssl//:crypto",
+    visibility = ["//visibility:public"],
+)
+
+config_setting(
+    name = "using_boringssl",
+    flag_values = {":crypto_lib": "@boringssl//:crypto"},
+)
+
+filegroup(
+    name = "crypto_mb_srcs",
+    srcs = glob(["sources/ippcp/crypto_mb/**"]),
+)
+
+# Let IPP Crypto generate the architecture-specific headers and dispatcher.
+cmake(
+    name = "crypto_mb",
+    cache_entries = {
+        "BORINGSSL": "ON",
+        "DYNAMIC_LIB": "OFF",
+        "MB_STANDALONE": "ON",
+        "MERGED_BLD": "ON",
+        "OPENSSL_INCLUDE_DIR": "$$EXT_BUILD_DEPS$$/include",
+        "OPENSSL_USE_STATIC_LIBS": "TRUE",
+        "Python_EXECUTABLE": "$$EXT_BUILD_ROOT$$/$(PYTHON3)",
+    } | select({
+        ":using_boringssl": {
+            "OPENSSL_CRYPTO_LIBRARY": "$$EXT_BUILD_DEPS$$/lib/libcrypto_internal.a",
+        },
+        "//conditions:default": {
+            "OPENSSL_CRYPTO_LIBRARY": "$$EXT_BUILD_DEPS$$/lib/libcrypto.a",
+        },
+    }),
+    lib_source = ":crypto_mb_srcs",
+    out_static_libs = ["libcrypto_mb.a"],
+    target_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
+    toolchains = ["@rules_python//python:current_py_toolchain"],
+    visibility = ["//visibility:public"],
+    deps = [":crypto_lib"],
+)
