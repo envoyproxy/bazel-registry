@@ -1,0 +1,75 @@
+diff --git a/sources/ippcp/crypto_mb/src/cmake/linux/GNU.cmake b/sources/ippcp/crypto_mb/src/cmake/linux/GNU.cmake
+--- a/sources/ippcp/crypto_mb/src/cmake/linux/GNU.cmake
++++ b/sources/ippcp/crypto_mb/src/cmake/linux/GNU.cmake
+@@ -40,8 +40,6 @@
+ set(CMAKE_C_FLAGS_SECURITY "${CMAKE_C_FLAGS_SECURITY} -Wall")
+ # Warnings=errors
+ set(CMAKE_C_FLAGS_SECURITY "${CMAKE_C_FLAGS_SECURITY} -Werror")
+-# Enabling additional warnings
+-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wimplicit-fallthrough -Wconversion -Wextra")
+ 
+ # Linker flags
+ 
+@@ -56,7 +54,7 @@
+ # Compiler flags
+ 
+ # Tells the compiler to align functions and loops
+-set(CMAKE_C_FLAGS " -falign-functions=32 -falign-loops=32")
++set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -falign-functions=32 -falign-loops=32")
+ # Ensures that compilation takes place in a freestanding environment
+ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -ffreestanding")
+ 
+diff --git a/sources/ippcp/crypto_mb/src/cmake/linux/Clang.cmake b/sources/ippcp/crypto_mb/src/cmake/linux/Clang.cmake
+--- a/sources/ippcp/crypto_mb/src/cmake/linux/Clang.cmake
++++ b/sources/ippcp/crypto_mb/src/cmake/linux/Clang.cmake
+@@ -38,8 +38,6 @@
+ set(CMAKE_C_FLAGS_SECURITY "${CMAKE_C_FLAGS_SECURITY} -Wall")
+ # Warnings=errors
+ set(CMAKE_C_FLAGS_SECURITY "${CMAKE_C_FLAGS_SECURITY} -Werror")
+-# Enabling additional warnings
+-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wimplicit-fallthrough -Wconversion -Wextra")
+ 
+ # Linker flags
+ 
+@@ -54,7 +52,7 @@
+ # Compiler flags
+ 
+ # Tells the compiler to align functions and loops
+-set(CMAKE_C_FLAGS " -falign-functions=32")
++set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -falign-functions=32")
+ 
+ # -ffreestanding flag removed for clang because it causes compilation error in combination with -D_FORTIFY_SOURCE=2
+ # and limits.h and stdlib.h headers because of wrong value of MB_LEN_MAX defined in limits.h and checked in stdlib.h
+diff --git a/sources/ippcp/crypto_mb/src/cmake/linux/IntelLLVM.cmake b/sources/ippcp/crypto_mb/src/cmake/linux/IntelLLVM.cmake
+--- a/sources/ippcp/crypto_mb/src/cmake/linux/IntelLLVM.cmake
++++ b/sources/ippcp/crypto_mb/src/cmake/linux/IntelLLVM.cmake
+@@ -38,8 +38,6 @@
+ set(CMAKE_C_FLAGS_SECURITY "${CMAKE_C_FLAGS_SECURITY} -Wconversion -Wall")
+ # Warnings=errors
+ set(CMAKE_C_FLAGS_SECURITY "${CMAKE_C_FLAGS_SECURITY} -Werror")
+-# Enabling additional warnings
+-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wimplicit-fallthrough -Wconversion -Wextra")
+ 
+ # Linker flags
+ 
+@@ -54,7 +52,7 @@
+ # Compiler flags
+ 
+ # Tells the compiler to align functions and loops
+-set(CMAKE_C_FLAGS " -falign-functions=32")
++set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -falign-functions=32")
+ # Ensures that compilation takes place in a freestanding environment
+ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -ffreestanding")
+ 
+diff --git a/sources/ippcp/crypto_mb/src/cmake/linux/Intel.cmake b/sources/ippcp/crypto_mb/src/cmake/linux/Intel.cmake
+--- a/sources/ippcp/crypto_mb/src/cmake/linux/Intel.cmake
++++ b/sources/ippcp/crypto_mb/src/cmake/linux/Intel.cmake
+@@ -51,7 +51,7 @@
+ # Compiler flags
+ 
+ # Tells the compiler to align functions and loops
+-set(CMAKE_C_FLAGS " -falign-functions=32 -falign-loops=32")
++set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -falign-functions=32 -falign-loops=32")
+ # Ensures that compilation takes place in a freestanding environment
+ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -ffreestanding")
+ 

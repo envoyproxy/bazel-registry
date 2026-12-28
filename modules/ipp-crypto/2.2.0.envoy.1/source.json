@@ -1,0 +1,12 @@
+{
+    "url": "https://github.com/intel/cryptography-primitives/archive/refs/tags/v2.2.0.tar.gz",
+    "integrity": "sha256-1DUDxHndMpIXO1WqZ3cWFGHkViHAADFp6ho7Kauol+0=",
+    "strip_prefix": "cryptography-primitives-2.2.0",
+    "overlay": {
+        "BUILD.bazel": "sha256-vszPUkmT/7GZVwCUN/OnZEWl2pmVo1H5stMh/VgnvR0="
+    },
+    "patches": {
+        "preserve-cmake-c-flags.patch": "sha256-KmUfBvtHWVoigpdG1mzRANqzfeu4pwaDabHsMdKoRbk="
+    },
+    "patch_strip": 1
+}
